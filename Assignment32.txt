@@ -1,0 +1,222 @@
+Part A: Serialization & Deserialization
+1. Write a program to serialize and deserialize a 'Book' object with fields bookId, title, and author.
+ANS:-
+Book.java:
+
+import java.io.Serializable;
+public class Book implements Serializable {
+    private int bookId;
+    private String title;
+    private String author;
+    public Book(int bookId, String title, String author) {
+        this.bookId = bookId;
+        this.title = title;
+        this.author = author;
+    }
+    public String toString() {
+        return bookId + " - " + title + " by " + author;
+    }
+}
+
+ Main.java:
+
+import java.io.*;
+public class Main {
+    public static void main(String[] args) throws Exception {
+        Book b1 = new Book(1, "Java Basics", "James");
+        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("book.ser"));
+        oos.writeObject(b1);
+        oos.close();
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream("book.ser"));
+        Book b2 = (Book) ois.readObject();
+        ois.close();
+        System.out.println("Deserialized Book: " + b2);
+    }
+}
+
+2. Create an Employee class and serialize multiple Employee objects into a file, then read them back.
+ANS:-
+
+Employee.java:
+
+import java.io.Serializable;
+public class Employee implements Serializable {
+    int id;
+    String name;
+    double salary;
+    public Employee(int id, String name, double salary) {
+        this.id = id;
+        this.name = name;
+        this.salary = salary;
+    }
+    public String toString() {
+        return id + " - " + name + " - " + salary;
+    }
+}
+
+MainEmployee.java:
+
+import java.io.*;
+import java.util.*;
+public class MainEmployee {
+    public static void main(String[] args) throws Exception {
+        List<Employee> list = Arrays.asList(
+            new Employee(1, "Alice", 50000),
+            new Employee(2, "Bob", 60000),
+            new Employee(3, "Charlie", 70000)
+        );
+        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("emp.ser"));
+        oos.writeObject(list);
+        oos.close();
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream("emp.ser"));
+        List<Employee> empList = (List<Employee>) ois.readObject();
+        ois.close();
+        empList.forEach(System.out::println);
+    }
+}
+
+3. Modify your serializedAdd a new field publisher to Book:
+ANS:-Add a new field publisher to Book:
+           String publisher;   
+
+Part B: Upcasting & Downcasting
+4. Create a class hierarchy: Person → Student → GraduateStudent. Perform upcasting and downcasting examples.
+ANS:-
+Person.java:
+
+public class Person {
+    void show() { System.out.println("Person"); }
+}
+
+Student.java:
+
+public class Student extends Person {
+    void study() { System.out.println("Student studying"); }
+}
+
+GraducatedStudent.java:
+
+public class GraduateStudent extends Student {
+    void research() { System.out.println("Graduate Student researching"); }
+}
+
+Main.java:
+
+public class TestCasting {
+    public static void main(String[] args) {
+        Person p = new GraduateStudent();  // upcasting
+        p.show();
+        GraduateStudent gs = (GraduateStudent) p;  // downcasting
+        gs.research();
+    }
+}
+
+5. Demonstrate ClassCastException with improper downcasting and handle it using try-catch.
+ANS:-public class TestException {
+    public static void main(String[] args) {
+        Person p = new Person(); // parent object
+        try {
+            Student s = (Student) p; // invalid downcast
+        } catch (ClassCastException e) {
+            System.out.println("Error: " + e);
+        }
+    }
+}
+
+6. Write a program where an array of superclass references holds objects of different subclasses. Perform safe downcasting.
+ANS:-public class TestArrayCasting {
+    public static void main(String[] args) {
+        Person arr[] = { new Person(), new Student(), new GraduateStudent() };
+        for (Person p : arr) {
+            if (p instanceof GraduateStudent) {
+                ((GraduateStudent)p).research();
+            } else if (p instanceof Student) {
+                ((Student)p).study();
+            } else {
+                p.show();
+            }
+        }
+    }
+}
+
+
+Part C: Coding Assignments
+7. Create a Vehicle class with Car and Bike subclasses. Store them using upcasting and later retrieve their specific methods using downcasting.
+ANS:-
+Classes:
+
+class Vehicle { void start(){ System.out.println("Vehicle starts"); } }
+class Car extends Vehicle { void carInfo(){ System.out.println("Car info"); } }
+class Bike extends Vehicle { void bikeInfo(){ System.out.println("Bike info"); } }
+
+Main:
+
+public class TestVehicle {
+    public static void main(String[] args) {
+        Vehicle v1 = new Car();   
+        Vehicle v2 = new Bike();  
+        if (v1 instanceof Car)
+            ((Car)v1).carInfo();  
+        if (v2 instanceof Bike)
+            ((Bike)v2).bikeInfo(); 
+    }
+}
+
+
+8. Serialize an object of type Student, delete the .class file of Student, and then try to deserialize. Observe the result.
+ANS:-If Student.class is deleted:
+            You get: Java.lang.ClassNotFoundException: Student
+*Because JVM cannot load the class definition needed during deserialization.
+9. Use the 'transient' keyword in serialization and show its effect.
+ANS:-import java.io.*;
+class User implements Serializable {
+    String username;
+    transient String password; 
+    User(String u, String p) {
+        username = u;
+        password = p;
+    }
+}
+public class TestTransient {
+    public static void main(String[] args) throws Exception {
+        User u = new User("Alice", "secret123");
+        ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("user.ser"));
+        oos.writeObject(u);
+        oos.close();
+        ObjectInputStream ois = new ObjectInputStream(new FileInputStream("user.ser"));
+        User u2 = (User) ois.readObject();
+        ois.close();
+        System.out.println("Username: " + u2.username);
+        System.out.println("Password: " + u2.password);  
+    }
+}
+
+10. Implement polymorphism using upcasting and then call subclass-specific methods using downcasting.
+ANS:-class Animal { 
+       void sound(){ 
+              System.out.println("Animal sound"); 
+            } 
+       }
+
+  class Dog extends Animal { 
+        void bark(){ 
+             System.out.println("Dog barks"); 
+           } 
+         }
+
+  class Cat extends Animal {
+        void meow(){ 
+           System.out.println("Cat meows"); 
+           } 
+       }
+
+public class TestPoly {
+    public static void main(String[] args) {
+        Animal a = new Dog(); 
+        a.sound();
+        if (a instanceof Dog) {
+            ((Dog) a).bark(); 
+        }
+    }
+}
+
